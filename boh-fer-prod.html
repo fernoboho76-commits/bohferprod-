@@ -131,10 +131,21 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:34px 0 40px}foot
 .fb{display:flex;align-items:center;justify-content:center;gap:10px;font:900 1.35rem "Helvetica Neue",Arial,sans-serif;color:var(--text)}
 .fl{display:flex;gap:6px 18px;justify-content:center;flex-wrap:wrap;margin:14px 0}footer a{color:var(--gold);text-decoration:none;font-family:"Helvetica Neue",Arial,sans-serif}
 html,body{overflow-x:clip}.wrap{overflow-x:clip}
+
+.pwa-install{display:inline-flex;align-items:center;justify-content:center;border:1px solid #1f5bff;background:linear-gradient(135deg,#10275a,#0a1630);color:#fff;border-radius:10px;padding:10px 14px;font:700 .9rem "Helvetica Neue",Arial,sans-serif;cursor:pointer;white-space:nowrap}
+.pwa-install:active{transform:scale(.97)}
+@media(max-width:700px){.pwa-install{padding:8px 11px;font-size:.82rem}}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0a1630">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BOH-FER PROD">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 </head>
 <body>
-<header><div class="hb"><a class="brandlink" href="#accueil" aria-label="BOH-FER PROD, accueil"><span class="emb">BF</span><span class="bn"><b>BOH-FER <em>PROD</em></b><small>Créer. Animer. Digitaliser.</small></span></a><nav id="nav" aria-label="Menu principal"><a href="#accueil">Accueil</a><a href="#services">Services</a><a href="#portfolio">Portfolio</a><a href="#concepts">Concepts</a><a href="#methode">Méthode</a><a href="#profil">Profil</a><a href="#contact">Contact</a></nav><a class="btn dv" href="#contact">Devis</a></div></header>
+<header><div class="hb"><a class="brandlink" href="#accueil" aria-label="BOH-FER PROD, accueil"><span class="emb">BF</span><span class="bn"><b>BOH-FER <em>PROD</em></b><small>Créer. Animer. Digitaliser.</small></span></a><nav id="nav" aria-label="Menu principal"><a href="#accueil">Accueil</a><a href="#services">Services</a><a href="#portfolio">Portfolio</a><a href="#concepts">Concepts</a><a href="#methode">Méthode</a><a href="#profil">Profil</a><a href="#contact">Contact</a></nav><a class="btn dv" href="#contact">Devis</a><button class="pwa-install" id="pwaInstallBtn" type="button" aria-label="Installer BOH-FER PROD">Installer</button></div></header>
 
 <div class="wrap">
 <section class="hero" id="accueil" style="padding-top:44px">
@@ -217,6 +228,53 @@ document.querySelectorAll(".demo,.pcard").forEach(function(c){c.addEventListener
 var nv=document.getElementById("nav"),als=nv.querySelectorAll("a");
 var spy=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;als.forEach(function(a){var on=a.getAttribute("href")==="#"+e.target.id;a.classList.toggle("on",on);if(on&&nv.scrollWidth>nv.clientWidth)nv.scrollTo({left:a.offsetLeft-nv.clientWidth/2+a.offsetWidth/2,behavior:"smooth"})})})},{rootMargin:"-35% 0px -60% 0px"});
 document.querySelectorAll("section[id]").forEach(function(s){spy.observe(s)});
+</script>
+
+<script>
+(function(){
+  var installButton = document.getElementById('pwaInstallBtn');
+  var deferredPrompt = null;
+  if (!installButton) return;
+
+  function isStandalone(){
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+  if (isStandalone()) {
+    installButton.textContent = 'Application installée';
+    installButton.disabled = true;
+    installButton.style.opacity = '.7';
+  }
+
+  window.addEventListener('beforeinstallprompt', function(event){
+    event.preventDefault();
+    deferredPrompt = event;
+    installButton.hidden = false;
+    installButton.textContent = 'Installer';
+  });
+
+  installButton.addEventListener('click', async function(){
+    if (isStandalone()) return;
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      return;
+    }
+    var ua = navigator.userAgent || '';
+    if (/iphone|ipad|ipod/i.test(ua)) {
+      alert('Pour installer BOH-FER PROD sur iPhone : appuie sur Partager, puis « Sur l’écran d’accueil ».');
+    } else {
+      alert('Pour installer BOH-FER PROD : ouvre le menu ⋮ de Chrome, puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».');
+    }
+  });
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./service-worker.js', {scope:'./'})
+        .catch(function(error){ console.error('PWA service worker:', error); });
+    });
+  }
+})();
 </script>
 </body>
 </html>
